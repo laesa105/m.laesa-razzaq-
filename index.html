@@ -1,0 +1,530 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>DESIRE — Koleksi Buku Pilihan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Lato:wght@300;400;700&display=swap" rel="stylesheet">
+    <style>
+      :root {
+        --cream: #FAF7F2;
+        --brown-dark: #2C1810;
+        --brown-mid: #6B3F2A;
+        --gold: #C9A96E;
+        --gold-light: #E8D5B0;
+        --white: #FFFFFF;
+        --gray-light: #F5F2ED;
+        --text-muted: #8B7355;
+      }
+      * { box-sizing: border-box; }
+      body { font-family: 'Lato', sans-serif; background-color: var(--cream); color: var(--brown-dark); margin: 0; }
+
+      /* ── NAVBAR ── */
+      .navbar-desire {
+        background: var(--white); padding: 1.2rem 2.5rem;
+        display: flex; align-items: center; justify-content: space-between;
+        border-bottom: 1px solid var(--gold-light);
+        position: sticky; top: 0; z-index: 200;
+        box-shadow: 0 2px 12px rgba(44,24,16,0.06);
+      }
+      .brand { font-family: 'Playfair Display', serif; font-size: 1.8rem; font-weight: 700; letter-spacing: 0.18em; color: var(--brown-dark); text-decoration: none; }
+      .brand span { color: var(--gold); }
+      .nav-links { list-style: none; margin: 0; padding: 0; display: flex; gap: 2.2rem; }
+      .nav-links a { text-decoration: none; color: var(--brown-mid); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.12em; text-transform: uppercase; transition: color 0.2s; }
+      .nav-links a:hover { color: var(--gold); }
+      .nav-right { display: flex; align-items: center; gap: 1rem; }
+      .nav-toggle { display: none; background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--brown-dark); }
+
+      /* ── KERANJANG ICON ── */
+      .cart-btn {
+        background: none; border: none; cursor: pointer; position: relative;
+        padding: 0.3rem 0.5rem; color: var(--brown-dark);
+      }
+      .cart-btn svg { width: 26px; height: 26px; }
+      .cart-badge {
+        position: absolute; top: -4px; right: -4px;
+        background: var(--gold); color: var(--brown-dark);
+        font-size: 0.65rem; font-weight: 700;
+        width: 18px; height: 18px; border-radius: 50%;
+        display: flex; align-items: center; justify-content: center;
+        display: none;
+      }
+      .cart-badge.show { display: flex; }
+
+      /* ── HERO ── */
+      .hero {
+        position: relative; height: 78vh; min-height: 480px;
+        background: linear-gradient(135deg, var(--brown-dark) 0%, var(--brown-mid) 100%);
+        display: flex; align-items: center; justify-content: center; text-align: center; overflow: hidden;
+      }
+      .hero::before {
+        content: ''; position: absolute; inset: 0;
+        background-image: url('images/banner.png'); background-size: cover; background-position: center; opacity: 0.25;
+      }
+      .hero-bg-text {
+        position: absolute; font-family: 'Playfair Display', serif; font-size: 22vw; font-weight: 700;
+        color: rgba(255,255,255,0.04); user-select: none; pointer-events: none; line-height: 1;
+        top: 50%; left: 50%; transform: translate(-50%, -50%); white-space: nowrap;
+      }
+      .hero-content { position: relative; z-index: 2; padding: 2rem; }
+      .hero-eyebrow { font-size: 0.75rem; letter-spacing: 0.25em; text-transform: uppercase; color: var(--gold); margin-bottom: 1.1rem; font-weight: 700; }
+      .hero-title { font-family: 'Playfair Display', serif; font-size: clamp(2.4rem, 6vw, 4.5rem); color: var(--white); line-height: 1.12; margin-bottom: 1.2rem; font-weight: 400; }
+      .hero-title em { font-style: italic; color: var(--gold); }
+      .hero-sub { color: rgba(255,255,255,0.7); font-size: 1rem; font-weight: 300; max-width: 460px; margin: 0 auto 2rem; line-height: 1.7; }
+      .btn-hero { background: var(--gold); color: var(--brown-dark); font-weight: 700; font-size: 0.82rem; letter-spacing: 0.14em; text-transform: uppercase; padding: 0.85rem 2.2rem; border: none; text-decoration: none; display: inline-block; transition: background 0.2s, transform 0.2s; }
+      .btn-hero:hover { background: var(--gold-light); transform: translateY(-2px); color: var(--brown-dark); }
+
+      /* ── CATALOGUE ── */
+      .section-catalogue { padding: 5rem 3rem; background: var(--white); }
+      .section-eyebrow { font-size: 0.72rem; letter-spacing: 0.22em; text-transform: uppercase; color: var(--gold); font-weight: 700; display: block; margin-bottom: 0.5rem; text-align: center; }
+      .section-title { font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 700; text-align: center; color: var(--brown-dark); margin-bottom: 0.6rem; }
+      .section-desc { text-align: center; color: var(--text-muted); font-weight: 300; max-width: 480px; margin: 0 auto 3rem; line-height: 1.75; font-size: 0.97rem; }
+
+      /* ── KARTU PRODUK ── */
+      .book-card { border: none; border-radius: 0; overflow: hidden; transition: transform 0.25s, box-shadow 0.25s; background: var(--white); box-shadow: 0 2px 16px rgba(44,24,16,0.08); cursor: pointer; }
+      .book-card:hover { transform: translateY(-6px); box-shadow: 0 10px 32px rgba(44,24,16,0.14); }
+      .book-card img { width: 100%; height: 240px; object-fit: cover; display: block; transition: transform 0.4s; background: var(--gray-light); }
+      .book-card:hover img { transform: scale(1.04); }
+      .card-img-wrapper { overflow: hidden; position: relative; }
+      .card-overlay { position: absolute; inset: 0; background: rgba(44,24,16,0.55); display: flex; align-items: center; justify-content: center; opacity: 0; transition: opacity 0.3s; }
+      .book-card:hover .card-overlay { opacity: 1; }
+      .btn-detail-overlay { color: var(--white); border: 1.5px solid var(--gold); padding: 0.55rem 1.5rem; font-size: 0.78rem; letter-spacing: 0.14em; text-transform: uppercase; font-weight: 700; text-decoration: none; transition: background 0.2s; background: transparent; cursor: pointer; }
+      .btn-detail-overlay:hover { background: var(--gold); color: var(--brown-dark); }
+      .book-card .card-body { padding: 1rem 1.1rem 0.6rem; }
+      .book-name { font-family: 'Playfair Display', serif; font-size: 1rem; font-weight: 700; color: var(--brown-dark); margin-bottom: 0.2rem; }
+      .book-desc { font-size: 0.83rem; color: var(--text-muted); font-weight: 300; line-height: 1.55; margin-bottom: 0; }
+      .book-card .card-footer { background: var(--gray-light); border-top: 1px solid var(--gold-light); padding: 0.75rem 1.1rem; display: flex; align-items: center; justify-content: space-between; }
+      .btn-cart {
+        background: var(--brown-dark); border: none; color: var(--white);
+        font-size: 0.75rem; letter-spacing: 0.1em; text-transform: uppercase;
+        font-weight: 700; padding: 0.4rem 0.9rem; cursor: pointer;
+        transition: background 0.2s, transform 0.15s; display: flex; align-items: center; gap: 0.4rem;
+      }
+      .btn-cart:hover { background: var(--gold); color: var(--brown-dark); }
+      .btn-cart.added { background: #2a7a4b; animation: pulse 0.3s; }
+      @keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+      .harga { font-family: 'Playfair Display', serif; color: var(--gold); font-weight: 700; font-size: 1rem; }
+
+      /* ── MODAL DETAIL ── */
+      .modal-desire .modal-content { border: none; border-radius: 0; }
+      .modal-desire .modal-header { background: var(--brown-dark); color: var(--white); border: none; padding: 1.2rem 1.5rem; }
+      .modal-desire .modal-title { font-family: 'Playfair Display', serif; font-size: 1.4rem; }
+      .modal-desire .btn-close { filter: invert(1); }
+      .modal-desire .modal-body { padding: 1.5rem; }
+      .modal-img { width: 100%; height: 280px; object-fit: cover; background: var(--gray-light); }
+      .modal-book-name { font-family: 'Playfair Display', serif; font-size: 1.5rem; font-weight: 700; margin-bottom: 0.3rem; }
+      .modal-genre { color: var(--text-muted); font-size: 0.83rem; margin-bottom: 1rem; }
+      .modal-price { font-family: 'Playfair Display', serif; color: var(--gold); font-size: 1.6rem; font-weight: 700; margin-bottom: 1rem; }
+      .modal-desc { color: var(--brown-mid); font-size: 0.93rem; line-height: 1.75; font-weight: 300; }
+      .qty-control { display: flex; align-items: center; gap: 0.6rem; margin: 1.2rem 0; }
+      .qty-btn { width: 32px; height: 32px; border: 1.5px solid var(--gold-light); background: none; color: var(--brown-dark); font-size: 1.1rem; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+      .qty-btn:hover { background: var(--gold-light); }
+      .qty-num { font-weight: 700; font-size: 1rem; min-width: 24px; text-align: center; }
+      .btn-add-cart-modal { width: 100%; background: var(--brown-dark); color: var(--white); border: none; padding: 0.85rem; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+      .btn-add-cart-modal:hover { background: var(--gold); color: var(--brown-dark); }
+
+      /* ── CART PANEL ── */
+      .cart-overlay {
+        position: fixed; inset: 0; background: rgba(0,0,0,0.45);
+        z-index: 300; opacity: 0; pointer-events: none; transition: opacity 0.3s;
+      }
+      .cart-overlay.open { opacity: 1; pointer-events: all; }
+      .cart-panel {
+        position: fixed; top: 0; right: -420px; width: 100%; max-width: 400px; height: 100%;
+        background: var(--white); z-index: 301; display: flex; flex-direction: column;
+        transition: right 0.35s cubic-bezier(.4,0,.2,1);
+        box-shadow: -4px 0 32px rgba(44,24,16,0.18);
+      }
+      .cart-panel.open { right: 0; }
+      .cart-header { background: var(--brown-dark); color: var(--white); padding: 1.2rem 1.5rem; display: flex; align-items: center; justify-content: space-between; }
+      .cart-header h2 { font-family: 'Playfair Display', serif; font-size: 1.3rem; margin: 0; }
+      .cart-close { background: none; border: none; color: var(--white); font-size: 1.5rem; cursor: pointer; line-height: 1; }
+      .cart-body { flex: 1; overflow-y: auto; padding: 1.2rem 1.5rem; }
+      .cart-empty { text-align: center; color: var(--text-muted); padding: 3rem 1rem; }
+      .cart-empty svg { width: 56px; height: 56px; margin-bottom: 1rem; opacity: 0.3; }
+      .cart-item { display: flex; gap: 1rem; padding: 1rem 0; border-bottom: 1px solid var(--gold-light); align-items: flex-start; }
+      .cart-item-img { width: 64px; height: 80px; object-fit: cover; background: var(--gray-light); flex-shrink: 0; }
+      .cart-item-info { flex: 1; }
+      .cart-item-name { font-family: 'Playfair Display', serif; font-weight: 700; font-size: 0.95rem; margin-bottom: 0.15rem; }
+      .cart-item-price { color: var(--gold); font-weight: 700; font-size: 0.9rem; }
+      .cart-item-qty { display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem; }
+      .cart-qty-btn { width: 26px; height: 26px; border: 1px solid var(--gold-light); background: none; cursor: pointer; font-size: 0.95rem; display: flex; align-items: center; justify-content: center; transition: background 0.15s; }
+      .cart-qty-btn:hover { background: var(--gold-light); }
+      .cart-qty-num { font-size: 0.88rem; font-weight: 700; min-width: 20px; text-align: center; }
+      .cart-item-remove { background: none; border: none; color: var(--text-muted); cursor: pointer; font-size: 1.1rem; padding: 0; transition: color 0.15s; }
+      .cart-item-remove:hover { color: #c0392b; }
+      .cart-footer { padding: 1.2rem 1.5rem; border-top: 2px solid var(--gold-light); }
+      .cart-total-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; }
+      .cart-total-label { font-weight: 700; font-size: 0.85rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--text-muted); }
+      .cart-total-price { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--brown-dark); }
+      .btn-checkout { width: 100%; background: var(--gold); color: var(--brown-dark); border: none; padding: 1rem; font-weight: 700; font-size: 0.85rem; letter-spacing: 0.12em; text-transform: uppercase; cursor: pointer; transition: background 0.2s; }
+      .btn-checkout:hover { background: var(--gold-light); }
+
+      /* ── TOAST ── */
+      .toast-cart {
+        position: fixed; bottom: 1.5rem; left: 50%; transform: translateX(-50%) translateY(80px);
+        background: var(--brown-dark); color: var(--white);
+        padding: 0.75rem 1.5rem; font-size: 0.88rem; font-weight: 700;
+        z-index: 500; transition: transform 0.3s; white-space: nowrap;
+        border-left: 4px solid var(--gold);
+      }
+      .toast-cart.show { transform: translateX(-50%) translateY(0); }
+
+      /* ── TENTANG KAMI ── */
+      .section-tentang { background: var(--brown-dark); padding: 5rem 3rem; }
+      .tentang-inner { max-width: 820px; margin: 0 auto; display: flex; gap: 3rem; align-items: flex-start; }
+      .tentang-img { width: 120px; height: 120px; object-fit: cover; border-radius: 50%; border: 3px solid var(--gold); flex-shrink: 0; background: var(--brown-mid); }
+      .tentang-text .section-eyebrow { text-align: left; }
+      .tentang-text .section-title { text-align: left; color: var(--white); font-size: 1.9rem; }
+      .tentang-text p { color: rgba(255,255,255,0.7); font-weight: 300; line-height: 1.85; font-size: 0.97rem; text-align: left; }
+
+      /* ── CARA ORDER ── */
+      .section-order { background: var(--cream); padding: 5rem 3rem; }
+      .order-steps { display: flex; gap: 2rem; justify-content: center; flex-wrap: wrap; margin-top: 2.5rem; }
+      .step-card { flex: 1 1 200px; max-width: 230px; text-align: center; padding: 1.8rem 1.2rem; background: var(--white); box-shadow: 0 2px 14px rgba(44,24,16,0.07); transition: transform 0.2s; }
+      .step-card:hover { transform: translateY(-4px); }
+      .step-num { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: var(--gold-light); font-weight: 700; line-height: 1; margin-bottom: 0.6rem; }
+      .step-title { font-weight: 700; font-size: 0.88rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--brown-dark); margin-bottom: 0.5rem; }
+      .step-desc { font-size: 0.83rem; color: var(--text-muted); font-weight: 300; line-height: 1.65; }
+
+      /* ── FOOTER ── */
+      .footer { background: var(--brown-dark); color: rgba(255,255,255,0.5); text-align: center; padding: 1.6rem; font-size: 0.82rem; letter-spacing: 0.05em; border-top: 2px solid var(--gold); }
+      .footer span { color: var(--gold); }
+
+      /* ── RESPONSIVE ── */
+      @media (max-width: 767px) {
+        .navbar-desire { padding: 1rem 1.2rem; }
+        .nav-links { display: none; flex-direction: column; gap: 1rem; position: absolute; top: 100%; left: 0; right: 0; background: var(--white); padding: 1rem 1.5rem; border-bottom: 1px solid var(--gold-light); }
+        .nav-links.open { display: flex; }
+        .nav-toggle { display: block; }
+        .tentang-inner { flex-direction: column; align-items: center; text-align: center; }
+        .tentang-text .section-eyebrow, .tentang-text .section-title, .tentang-text p { text-align: center; }
+        .section-catalogue, .section-tentang, .section-order { padding: 3rem 1.2rem; }
+        .cart-panel { max-width: 100%; }
+      }
+    </style>
+  </head>
+  <body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar-desire">
+      <a href="#" class="brand">DESIR<span>E</span></a>
+      <ul class="nav-links" id="navLinks">
+        <li><a href="#koleksi">Produk</a></li>
+        <li><a href="#tentang">Tentang Kami</a></li>
+        <li><a href="#order">Cara Order</a></li>
+      </ul>
+      <div class="nav-right">
+        <button class="cart-btn" id="cartBtn" title="Keranjang Belanja">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/>
+            <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/>
+          </svg>
+          <span class="cart-badge" id="cartBadge">0</span>
+        </button>
+        <button class="nav-toggle" id="navToggle">&#9776;</button>
+      </div>
+    </nav>
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-bg-text">D</div>
+      <div class="hero-content">
+        <p class="hero-eyebrow">Koleksi Terbaik 2026</p>
+        <h1 class="hero-title">Temukan Dunia<br>dalam <em>Sebuah Buku</em></h1>
+        <p class="hero-sub">Kurasikan bacaan Anda dari koleksi buku pilihan kami — dari fiksi hingga pengetahuan, setiap halaman membawa inspirasi baru.</p>
+        <a href="#koleksi" class="btn-hero">Lihat Koleksi</a>
+      </div>
+    </section>
+
+    <!-- CATALOGUE -->
+    <section class="section-catalogue" id="koleksi">
+      <span class="section-eyebrow">Our Collection</span>
+      <h2 class="section-title">Buku Pilihan Kami</h2>
+      <p class="section-desc">Setiap judul dipilih dengan cermat untuk memberikan pengalaman membaca yang tak terlupakan.</p>
+
+      <div class="row row-cols-lg-3 row-cols-sm-2 row-cols-1 g-4" id="bookGrid"></div>
+    </section>
+
+    <!-- TENTANG KAMI -->
+    <section class="section-tentang" id="tentang">
+      <div class="tentang-inner">
+        <img src="images/about-us.png" alt="Tentang Desire" class="tentang-img">
+        <div class="tentang-text">
+          <span class="section-eyebrow">About Us</span>
+          <h2 class="section-title">Tentang Kami</h2>
+          <p>DESIRE adalah toko buku online yang hadir untuk mendekatkan Anda dengan dunia literasi. Kami percaya bahwa setiap buku membawa cerita, pengetahuan, dan perspektif baru yang mampu mengubah cara pandang kita terhadap dunia.</p>
+          <p>Dengan koleksi yang terus diperbarui dan layanan yang bersahabat, kami berkomitmen untuk menjadi teman setia perjalanan membaca Anda.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARA ORDER -->
+    <section class="section-order" id="order">
+      <span class="section-eyebrow">How To Order</span>
+      <h2 class="section-title">Cara Order</h2>
+      <p class="section-desc">Mudah, cepat, dan terpercaya. Dapatkan buku pilihan Anda hanya dalam beberapa langkah.</p>
+      <div class="order-steps">
+        <div class="step-card"><div class="step-num">01</div><p class="step-title">Pilih Buku</p><p class="step-desc">Telusuri koleksi kami dan klik tombol detail untuk informasi lengkap.</p></div>
+        <div class="step-card"><div class="step-num">02</div><p class="step-title">Tambah Keranjang</p><p class="step-desc">Klik "Tambah ke Keranjang" pada buku pilihan Anda.</p></div>
+        <div class="step-card"><div class="step-num">03</div><p class="step-title">Lakukan Pembayaran</p><p class="step-desc">Transfer sesuai nominal ke rekening yang kami berikan via WhatsApp.</p></div>
+        <div class="step-card"><div class="step-num">04</div><p class="step-title">Terima Paket</p><p class="step-desc">Buku dikirim ke alamat Anda dengan aman dan terpercaya.</p></div>
+      </div>
+    </section>
+
+    <footer class="footer">&copy; 2026 <span>DESIRE.co</span> — Semua hak dilindungi</footer>
+
+    <!-- MODAL DETAIL -->
+    <div class="modal fade modal-desire" id="detailModal" tabindex="-1">
+      <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h5 class="modal-title">Detail Produk</h5>
+            <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+          </div>
+          <div class="modal-body">
+            <div class="row g-4">
+              <div class="col-md-5">
+                <img id="modalImg" src="" alt="" class="modal-img">
+              </div>
+              <div class="col-md-7">
+                <p class="modal-book-name" id="modalName"></p>
+                <p class="modal-genre" id="modalGenre"></p>
+                <p class="modal-price" id="modalPrice"></p>
+                <p class="modal-desc" id="modalDesc"></p>
+                <div class="qty-control">
+                  <button class="qty-btn" id="qtyMinus">−</button>
+                  <span class="qty-num" id="qtyNum">1</span>
+                  <button class="qty-btn" id="qtyPlus">+</button>
+                  <span style="font-size:0.82rem;color:var(--text-muted);margin-left:0.3rem">pcs</span>
+                </div>
+                <button class="btn-add-cart-modal" id="modalAddCart">+ Tambah ke Keranjang</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CART PANEL -->
+    <div class="cart-overlay" id="cartOverlay"></div>
+    <div class="cart-panel" id="cartPanel">
+      <div class="cart-header">
+        <h2>🛒 Keranjang Belanja</h2>
+        <button class="cart-close" id="cartClose">&times;</button>
+      </div>
+      <div class="cart-body" id="cartBody">
+        <div class="cart-empty" id="cartEmpty">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+          <p>Keranjang masih kosong.<br>Yuk pilih buku favoritmu!</p>
+        </div>
+      </div>
+      <div class="cart-footer" id="cartFooter" style="display:none">
+        <div class="cart-total-row">
+          <span class="cart-total-label">Total</span>
+          <span class="cart-total-price" id="cartTotal">Rp 0</span>
+        </div>
+        <button class="btn-checkout" id="btnCheckout">Lanjut ke Pembayaran</button>
+      </div>
+    </div>
+
+    <!-- TOAST -->
+    <div class="toast-cart" id="toastCart"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+      // ── DATA BUKU ──
+      const books = [
+        { id:1, name:"Judul Buku Pertama",  genre:"Fiksi · Pengarang Terkemuka",   price:50000, img:"images/buku1.jpg", desc:"Sebuah kisah fiksi yang memukau tentang perjalanan manusia mencari jati diri di tengah dunia yang terus berubah. Ditulis dengan bahasa yang puitis dan penuh makna." },
+        { id:2, name:"Judul Buku Kedua",    genre:"Non-Fiksi · Pengetahuan Umum",  price:50000, img:"images/buku2.jpg", desc:"Buku non-fiksi yang sangat direkomendasikan, menyajikan fakta-fakta menarik dan wawasan mendalam tentang dunia di sekitar kita." },
+        { id:3, name:"Judul Buku Ketiga",   genre:"Motivasi · Pengembangan Diri",  price:50000, img:"images/buku3.jpg", desc:"Bestseller nasional yang menginspirasi jutaan pembaca untuk bangkit, bermimpi lebih besar, dan meraih potensi terbaik dalam diri." },
+        { id:4, name:"Judul Buku Keempat",  genre:"Sejarah · Wawasan Mendalam",    price:50000, img:"images/buku4.jpg", desc:"Eksplorasi mendalam tentang peristiwa-peristiwa bersejarah yang membentuk dunia modern. Ditulis dengan riset yang teliti dan gaya bertutur yang hidup." },
+        { id:5, name:"Judul Buku Kelima",   genre:"Misteri · Pilihan Editor",       price:50000, img:"images/buku5.jpg", desc:"Novel misteri penuh ketegangan yang akan membuat Anda tidak bisa berhenti membaca. Setiap halaman menyimpan petunjuk yang mengejutkan." },
+        { id:6, name:"Judul Buku Keenam",   genre:"Puisi · Karya Sastra",           price:50000, img:"images/buku6.jpg", desc:"Kumpulan puisi pilihan dari penyair berbakat yang menghadirkan keindahan bahasa dan kedalaman rasa dalam setiap baitnya." },
+      ];
+
+      // ── RENDER BUKU ──
+      const grid = document.getElementById('bookGrid');
+      books.forEach(b => {
+        grid.innerHTML += `
+        <div class="col">
+          <div class="book-card card h-100">
+            <div class="card-img-wrapper">
+              <img src="${b.img}" alt="${b.name}" loading="lazy">
+              <div class="card-overlay">
+                <button class="btn-detail-overlay" onclick="openDetail(${b.id})">Lihat Detail</button>
+              </div>
+            </div>
+            <div class="card-body" onclick="openDetail(${b.id})" style="cursor:pointer">
+              <p class="book-name">${b.name}</p>
+              <p class="book-desc">${b.genre}</p>
+            </div>
+            <div class="card-footer">
+              <button class="btn-cart" onclick="addToCart(${b.id},1,this)">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+                Tambah
+              </button>
+              <span class="harga">Rp ${b.price.toLocaleString('id-ID')}</span>
+            </div>
+          </div>
+        </div>`;
+      });
+
+      // ── CART STATE ──
+      let cart = [];
+
+      function addToCart(id, qty, btnEl) {
+        const book = books.find(b => b.id === id);
+        const existing = cart.find(c => c.id === id);
+        if (existing) {
+          existing.qty += qty;
+        } else {
+          cart.push({ ...book, qty });
+        }
+        updateCartUI();
+        if (btnEl) {
+          btnEl.textContent = '✓ Ditambahkan';
+          btnEl.classList.add('added');
+          setTimeout(() => {
+            btnEl.innerHTML = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg> Tambah`;
+            btnEl.classList.remove('added');
+          }, 1200);
+        }
+        showToast(`"${book.name}" ditambahkan ke keranjang`);
+      }
+
+      function updateCartUI() {
+        const total = cart.reduce((s, c) => s + c.qty, 0);
+        const badge = document.getElementById('cartBadge');
+        badge.textContent = total;
+        badge.classList.toggle('show', total > 0);
+        renderCartItems();
+      }
+
+      function renderCartItems() {
+        const body = document.getElementById('cartBody');
+        const footer = document.getElementById('cartFooter');
+        const empty = document.getElementById('cartEmpty');
+        if (cart.length === 0) {
+          empty.style.display = 'block';
+          footer.style.display = 'none';
+          // remove items except empty msg
+          [...body.children].forEach(el => { if (el !== empty) el.remove(); });
+          return;
+        }
+        empty.style.display = 'none';
+        footer.style.display = 'block';
+        // clear items
+        [...body.children].forEach(el => { if (el !== empty) el.remove(); });
+        cart.forEach(item => {
+          const div = document.createElement('div');
+          div.className = 'cart-item';
+          div.innerHTML = `
+            <img src="${item.img}" alt="${item.name}" class="cart-item-img">
+            <div class="cart-item-info">
+              <p class="cart-item-name">${item.name}</p>
+              <p class="cart-item-price">Rp ${item.price.toLocaleString('id-ID')}</p>
+              <div class="cart-item-qty">
+                <button class="cart-qty-btn" onclick="changeQty(${item.id},-1)">−</button>
+                <span class="cart-qty-num">${item.qty}</span>
+                <button class="cart-qty-btn" onclick="changeQty(${item.id},1)">+</button>
+              </div>
+            </div>
+            <button class="cart-item-remove" onclick="removeItem(${item.id})" title="Hapus">✕</button>`;
+          body.appendChild(div);
+        });
+        const grandTotal = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        document.getElementById('cartTotal').textContent = 'Rp ' + grandTotal.toLocaleString('id-ID');
+      }
+
+      function changeQty(id, delta) {
+        const item = cart.find(c => c.id === id);
+        if (!item) return;
+        item.qty += delta;
+        if (item.qty <= 0) removeItem(id);
+        else updateCartUI();
+      }
+
+      function removeItem(id) {
+        cart = cart.filter(c => c.id !== id);
+        updateCartUI();
+      }
+
+      // ── CART PANEL TOGGLE ──
+      const cartBtn = document.getElementById('cartBtn');
+      const cartPanel = document.getElementById('cartPanel');
+      const cartOverlay = document.getElementById('cartOverlay');
+      const cartClose = document.getElementById('cartClose');
+
+      function openCart() { cartPanel.classList.add('open'); cartOverlay.classList.add('open'); }
+      function closeCart() { cartPanel.classList.remove('open'); cartOverlay.classList.remove('open'); }
+
+      cartBtn.addEventListener('click', openCart);
+      cartClose.addEventListener('click', closeCart);
+      cartOverlay.addEventListener('click', closeCart);
+
+      // ── CHECKOUT ──
+      document.getElementById('btnCheckout').addEventListener('click', () => {
+        if (cart.length === 0) return;
+        const lines = cart.map(c => `- ${c.name} x${c.qty} = Rp ${(c.price*c.qty).toLocaleString('id-ID')}`).join('\n');
+        const total = cart.reduce((s, c) => s + c.price * c.qty, 0);
+        const msg = encodeURIComponent(`Halo DESIRE, saya ingin memesan:\n${lines}\n\nTotal: Rp ${total.toLocaleString('id-ID')}`);
+        window.open(`https://wa.me/?text=${msg}`, '_blank');
+      });
+
+      // ── MODAL DETAIL ──
+      let modalQty = 1;
+      let currentModalId = null;
+      const detailModal = new bootstrap.Modal(document.getElementById('detailModal'));
+
+      function openDetail(id) {
+        const b = books.find(x => x.id === id);
+        if (!b) return;
+        currentModalId = id;
+        modalQty = 1;
+        document.getElementById('modalImg').src = b.img;
+        document.getElementById('modalImg').alt = b.name;
+        document.getElementById('modalName').textContent = b.name;
+        document.getElementById('modalGenre').textContent = b.genre;
+        document.getElementById('modalPrice').textContent = 'Rp ' + b.price.toLocaleString('id-ID');
+        document.getElementById('modalDesc').textContent = b.desc;
+        document.getElementById('qtyNum').textContent = 1;
+        detailModal.show();
+      }
+
+      document.getElementById('qtyMinus').addEventListener('click', () => {
+        if (modalQty > 1) { modalQty--; document.getElementById('qtyNum').textContent = modalQty; }
+      });
+      document.getElementById('qtyPlus').addEventListener('click', () => {
+        modalQty++; document.getElementById('qtyNum').textContent = modalQty;
+      });
+      document.getElementById('modalAddCart').addEventListener('click', () => {
+        if (currentModalId) {
+          addToCart(currentModalId, modalQty, null);
+          detailModal.hide();
+          setTimeout(openCart, 350);
+        }
+      });
+
+      // ── TOAST ──
+      function showToast(msg) {
+        const t = document.getElementById('toastCart');
+        t.textContent = msg;
+        t.classList.add('show');
+        setTimeout(() => t.classList.remove('show'), 2500);
+      }
+
+      // ── NAV ──
+      document.getElementById('navToggle').addEventListener('click', () => {
+        document.getElementById('navLinks').classList.toggle('open');
+      });
+      document.querySelectorAll('a[href^="#"]').forEach(a => {
+        a.addEventListener('click', e => {
+          const target = document.querySelector(a.getAttribute('href'));
+          if (target) { e.preventDefault(); target.scrollIntoView({ behavior: 'smooth' }); }
+        });
+      });
+    </script>
+  </body>
+</html>
